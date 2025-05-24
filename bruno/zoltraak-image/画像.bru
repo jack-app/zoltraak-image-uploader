@@ -1,0 +1,19 @@
+meta {
+  name: 画像
+  type: http
+  seq: 3
+}
+
+post {
+  url: https://zoltraak-img-uploader.nanaco-saitoh39.workers.dev/images
+  body: multipartForm
+  auth: inherit
+}
+
+body:multipart-form {
+  file: @file(/Users/nanaco.s/Library/CloudStorage/OneDrive-国立大学法人東海国立大学機構/02_書類/自己紹介など/profile.jpg)
+}
+
+body:file {
+  file: @file(/Users/nanaco.s/Library/CloudStorage/OneDrive-国立大学法人東海国立大学機構/02_書類/自己紹介など/profile.jpg) @contentType(image/jpeg)
+}

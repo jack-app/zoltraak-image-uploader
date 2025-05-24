@@ -1,0 +1,16 @@
+{
+  "name": "zoltraak-img-uploader",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --minify",
+    "cf-typegen": "wrangler types --env-interface CloudflareBindings"
+  },
+  "dependencies": {
+    "@types/qrcode": "^1.5.5",
+    "hono": "^4.7.10",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.4.0"
+  }
+}
