@@ -80,16 +80,21 @@ app.get('/users/:userId/images', async (c) => {
   const userId = c.req.param('userId')
   const origin = c.req.url.split('/users/')[0]
 
+  const userExists = await c.env.DB.prepare(
+    'SELECT COUNT(*) as count FROM user_images WHERE user_id = ?'
+  ).bind(userId).first()
+  if (!userExists || userExists.count === 0) {
+    return c.text('User not found', 404)
+  }
   const { results } = await c.env.DB.prepare(
     'SELECT file_id FROM user_images WHERE user_id = ?'
   ).bind(userId).all()
 
-  return c.html(
-    ImagesPage({ origin, userId, results: results as { file_id: string }[] })
-  )
+  return c.render(ImagesPage({ origin, userId, results: results as { file_id: string }[] }))
+
 })
 
-// GET /users - ユーザー一覧
+// GET /user - ユーザー一覧
 app.get('/users', async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT DISTINCT user_id FROM user_images'
