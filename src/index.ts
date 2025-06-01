@@ -1,5 +1,8 @@
 import { Hono } from 'hono'
 import { html } from 'hono/html'
+import UsersPage from './pages/users'
+import ImagesPage from './pages/images'
+
 
 type Bindings = {
   R2_BUCKET: R2Bucket
@@ -71,54 +74,19 @@ app.get('/images/:id', async (c) => {
 })
 
 
-// GET /images/:id/qr - QRコードを生成して表示するHTML
-app.get('/images/:id/show', async (c) => {
-  const id = c.req.param('id')
-  const origin = c.req.url.split('/images/')[0]
-  const imageUrl = `${origin}/images/${id}`
-  const thisUrl = `${origin}/images/${id}/show`
-
-  return c.html(html`
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>  
-  <body>
-    <h1>千年生きたAR魔法使い 記念写真コーナー</h1>
-        <img src="${imageUrl}" alt="Uploaded Image" style="max-width: 90%; height: auto;" />
-        <br/>
-        <a href="${imageUrl}" download>ダウンロードする</a>
-    <p>↓お手元のスマホで読み込んでネ！↓</p>
-    <div id="qrcode"></div>
-    <script>
-      new QRCode(document.getElementById("qrcode"), {
-        text: "${thisUrl}",
-        width: 256,
-        height: 256,
-      });
-    </script>
-  </body>
-
-  `)
-})
-
 
 // GET /users/:userId/images - ユーザーの画像一覧
 app.get('/users/:userId/images', async (c) => {
   const userId = c.req.param('userId')
+  const origin = c.req.url.split('/users/')[0]
+
   const { results } = await c.env.DB.prepare(
     'SELECT file_id FROM user_images WHERE user_id = ?'
   ).bind(userId).all()
 
-  return c.html(html`
-    <html>
-      <body>
-        <h1>${userId} さんの画像一覧</h1>
-        <ul>
-          ${results.map((row: any) => html`
-            <li><a href="/images/${row.file_id}/show">${row.file_id}</a></li>
-          `)}
-        </ul>
-      </body>
-    </html>
-`)
+  return c.html(
+    ImagesPage({ origin, userId, results: results as { file_id: string }[] })
+  )
 })
 
 // GET /users - ユーザー一覧
@@ -127,17 +95,9 @@ app.get('/users', async (c) => {
     'SELECT DISTINCT user_id FROM user_images'
   ).all()
 
-  return c.html(html`
-    <html>
-      <body>
-        <h1>ユーザー一覧</h1>
-        <ul>
-          ${results.map((row: any) => html`
-            <li><a href="/users/${row.user_id}/images">${row.user_id}</a></li>
-          `)}
-        </ul>
-      </body>
-    </html>
-  `)
+  return c.html(
+    UsersPage({ results: results as { user_id: string }[] })
+  )
 })
+
 export default app
