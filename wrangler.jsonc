@@ -3,6 +3,12 @@
   "name": "zoltraak-img-uploader",
   "main": "src/index.ts",
   "compatibility_date": "2025-05-24",
+  "routes": [
+    {
+      "pattern": "zoltraak-img.nac-39.com",
+      "custom_domain": true,
+    }
+  ],
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],
@@ -21,13 +27,14 @@
       "binding": "R2_BUCKET"
     }
   ],
-  // "d1_databases": [
-  //   {
-  //     "binding": "MY_DB",
-  //     "database_name": "my-database",
-  //     "database_id": ""
-  //   }
-  // ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zoltraak-image-uploader",
+      "database_id": "78fa6c0b-9978-486c-8f97-4a8bc543384b",
+      "preview_database_id": "DB",
+    }
+  ],
   // "ai": {
   //   "binding": "AI"
   // },

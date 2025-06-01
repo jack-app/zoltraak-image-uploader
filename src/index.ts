@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
 import { html } from 'hono/html'
 
-
 type Bindings = {
   R2_BUCKET: R2Bucket
+  DB: D1Database
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -12,6 +12,10 @@ const app = new Hono<{ Bindings: Bindings }>()
 app.post('/images', async (c) => {
   const formData = await c.req.formData()
   const file = formData.get('file') as File | null
+  const userId = formData.get('userid') as string | null
+  if (userId && typeof userId !== 'string') {
+    return c.text('Invalid userId', 400)
+  }
   if (!file) return c.text('No file provided', 400)
 
   const id = crypto.randomUUID()
@@ -20,7 +24,15 @@ app.post('/images', async (c) => {
       contentType: file.type
     }
   })
-  return c.json({ id })
+
+  if (userId) {
+    console.log(`Associating file ${id} with user ${userId}`)
+    await c.env.DB.prepare(
+      'INSERT INTO user_images (user_id, file_id) VALUES (?, ?)'
+    ).bind(userId, id).run()
+  }
+
+  return c.json({ id, userId }, 201)
 })
 
 // GET /images - ファイル名一覧
@@ -87,4 +99,45 @@ app.get('/images/:id/show', async (c) => {
   `)
 })
 
+
+// GET /users/:userId/images - ユーザーの画像一覧
+app.get('/users/:userId/images', async (c) => {
+  const userId = c.req.param('userId')
+  const { results } = await c.env.DB.prepare(
+    'SELECT file_id FROM user_images WHERE user_id = ?'
+  ).bind(userId).all()
+
+  return c.html(html`
+    <html>
+      <body>
+        <h1>${userId} さんの画像一覧</h1>
+        <ul>
+          ${results.map((row: any) => html`
+            <li><a href="/images/${row.file_id}/show">${row.file_id}</a></li>
+          `)}
+        </ul>
+      </body>
+    </html>
+`)
+})
+
+// GET /users - ユーザー一覧
+app.get('/users', async (c) => {
+  const { results } = await c.env.DB.prepare(
+    'SELECT DISTINCT user_id FROM user_images'
+  ).all()
+
+  return c.html(html`
+    <html>
+      <body>
+        <h1>ユーザー一覧</h1>
+        <ul>
+          ${results.map((row: any) => html`
+            <li><a href="/users/${row.user_id}/images">${row.user_id}</a></li>
+          `)}
+        </ul>
+      </body>
+    </html>
+  `)
+})
 export default app
