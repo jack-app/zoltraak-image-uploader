@@ -24,7 +24,7 @@ app.post('/images', async (c) => {
 })
 
 // GET /images - ファイル名一覧
-app.get('/images', async (c) => {
+app.get('/mtiYAALpV9CNVew', async (c) => {
   const bucket = await c.env.R2_BUCKET
   console.log('Listing objects in R2 bucket:', bucket)
   const list = await bucket.list({ limit: 1000 }) // 最大1000件取得
@@ -69,7 +69,7 @@ app.get('/images/:id/show', async (c) => {
   return c.html(html`
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>  
   <body>
-    <h1>千年生きた大魔法使い 記念写真コーナー</h1>
+    <h1>千年生きたAR魔法使い 記念写真コーナー</h1>
         <img src="${imageUrl}" alt="Uploaded Image" style="max-width: 90%; height: auto;" />
         <br/>
         <a href="${imageUrl}" download>ダウンロードする</a>
