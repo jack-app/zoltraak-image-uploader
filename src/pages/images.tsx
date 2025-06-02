@@ -28,6 +28,7 @@ const magicHeadingClass = css`
   color: ${colors.background};
   font-weight: 900;
   text-shadow: 1px 1px 5px ${colors.primary};
+
   /* -webkit-text-stroke: 0.01px ${colors.primary}; */
 `;
 const magicCircleAnimation = keyframes`

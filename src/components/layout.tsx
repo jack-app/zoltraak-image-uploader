@@ -21,7 +21,7 @@ const colors = {
 };
 
 const bodyClass = css`
-  background: ${colors.background};
+  background: #c1ccd9; //${colors.background};
   font-family: "Cinzel", "Zen Old Mincho", serif;
   color: ${colors.text};
   display: flex;
