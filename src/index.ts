@@ -39,26 +39,26 @@ app.post('/images', async (c) => {
 })
 
 // GET /images - ファイル名一覧
-app.get('/mtiYAALpV9CNVew', async (c) => {
-  const bucket = await c.env.R2_BUCKET
-  console.log('Listing objects in R2 bucket:', bucket)
-  const list = await bucket.list({ limit: 1000 }) // 最大1000件取得
-  return c.html(html`
-    <html>
-      <body>
-        <h1>画像のリスト</h1>
-        <p>画像の件数: ${list.objects.length}</p>
-        <ul>
-          ${list.objects.map(obj => html`
-            <li>
-              <a href="/images/${obj.key}/show">${obj.key}</a>
-            </li>
-          `)}
-        </ul>
-      </body>
-    </html>
-  `)
-})
+// app.get('/mtiYAALpV9CNVew', async (c) => {
+//   const bucket = await c.env.R2_BUCKET
+//   console.log('Listing objects in R2 bucket:', bucket)
+//   const list = await bucket.list({ limit: 1000 }) // 最大1000件取得
+//   return c.html(html`
+//     <html>
+//       <body>
+//         <h1>画像のリスト</h1>
+//         <p>画像の件数: ${list.objects.length}</p>
+//         <ul>
+//           ${list.objects.map(obj => html`
+//             <li>
+//               <a href="/images/${obj.key}/show">${obj.key}</a>
+//             </li>
+//           `)}
+//         </ul>
+//       </body>
+//     </html>
+//   `)
+// })
 
 // GET /images/:id - R2にある画像をそのまま返す
 app.get('/images/:id', async (c) => {
