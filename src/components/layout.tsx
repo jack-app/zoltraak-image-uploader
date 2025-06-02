@@ -1,5 +1,5 @@
 import { html } from "hono/html";
-import { css } from "hono/css";
+import { css, Style } from "hono/css";
 
 type ImageListProps = {
   origin: string;
@@ -8,29 +8,61 @@ type ImageListProps = {
 };
 
 const colors = {
-  background: "#f5e1b3", // Parchment Beige
-  text: "#2c2c2c", // Charcoal
-  heading: "#8a4f2c", // Burnt Umber
-  accent: "#4b306a", // Royal Purple
-  highlight: "#d4af37", // Antique Gold
-  border: "#5b3924", // Deep Sepia
+  hair: "#e8edf3", // Mist Silver
+  robe: "#d8e6dd", // Light Sage
+  trim: "#c2a85d", // Antique Gold
+  grass: "#98c28e", // Meadow Green
+  sky: "#8fc1e3", // Sky Blue
+  highlight: "#f3ab7a", // Warm Peach
+  emotion: "#d16262", // Plum Pink
+  text: "#2c2c2c", // Base text
+  background: "#e8edf3", // Set to hair color as background
+  border: "#c2a85d", // Match trim for consistency
 };
 
 const bodyClass = css`
   background: ${colors.background};
   font-family: "Cinzel", "Zen Old Mincho", serif;
   color: ${colors.text};
-  text-shadow: 1px 1px 2px ${colors.border};
   display: flex;
   flex-direction: column;
   align-items: center;
   font-weight: 400;
   font-style: normal;
-  background-image: url("/book.png");
-  background-size: 100%;
-  padding-top: 27.5vh;
-  padding-bottom: 27.5vh;
-  box-sizing: border-box;
+`;
+
+const childrenStyle = css`
+  padding: 0 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+`;
+
+const frameStyle = css`
+  .wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 9999;
+    height: 30vw;
+  }
+
+  .top-left {
+    width: auto;
+    transform: scaleY(-1);
+  }
+
+  .top-right {
+    width: auto;
+    transform: scale(-1, -1);
+  }
+
+  .bottom-right {
+    width: auto;
+    transform: scaleX(-1);
+  }
 `;
 export const Layout = (props: { children?: any }) =>
   html`<!DOCTYPE html>
@@ -43,8 +75,17 @@ export const Layout = (props: { children?: any }) =>
       <title>千年生きたAR魔法使い 記念写真コーナー</title>
     </head>
     <html>
-      <body class="${bodyClass}">
+      <body class="${bodyClass} ${frameStyle}">
         <style id="hono-css"></style>
-        ${props.children}
+        <div class="wrapper">
+          <img src="/frame2.svg" class="top-left" />
+          <img src="/frame2.svg" class="top-right" />
+        </div>
+
+        <div class="${childrenStyle}">${props.children}</div>
+        <div class="wrapper">
+          <img src="/frame2.svg" class="bottom-left" />
+          <img src="/frame2.svg" class="bottom-right" />
+        </div>
       </body>
     </html>`;
