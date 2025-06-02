@@ -86,7 +86,7 @@ const ulClass = css`
   justify-content: center;
 `;
 const liClass = css`
-  background: ${colors.sky};
+  background: ${colors.background};
   padding: 0.5rem;
   border: 1px solid ${colors.border};
   border-radius: 8px;
