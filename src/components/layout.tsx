@@ -32,7 +32,7 @@ const bodyClass = css`
 `;
 
 const childrenStyle = css`
-  padding: 0 3rem;
+  padding: 0 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -41,7 +41,7 @@ const childrenStyle = css`
 
 const frameStyle = css`
   .wrapper {
-    width: 100%;
+    width: 100vw;
     display: flex;
     justify-content: space-between;
     pointer-events: none;
@@ -50,17 +50,17 @@ const frameStyle = css`
   }
 
   .top-left {
-    width: auto;
+    width: 30vw;
     transform: scaleY(-1);
   }
 
   .top-right {
-    width: auto;
+    width: 30vw;
     transform: scale(-1, -1);
   }
 
   .bottom-right {
-    width: auto;
+    width: 30vw;
     transform: scaleX(-1);
   }
 `;

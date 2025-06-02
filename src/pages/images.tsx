@@ -43,8 +43,8 @@ const magicCircleClass = css`
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 300px;
-  height: 300px;
+  width: 50vw;
+  height: 50vw;
   z-index: -1;
   animation: ${magicCircleAnimation} 20s linear infinite;
   opacity: 0.3;
