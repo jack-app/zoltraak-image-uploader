@@ -1,5 +1,8 @@
 import { Hono } from 'hono'
 import { html } from 'hono/html'
+import UsersPage from './pages/users'
+import ImagesPage from './pages/images'
+
 
 type Bindings = {
   R2_BUCKET: R2Bucket
@@ -36,26 +39,26 @@ app.post('/images', async (c) => {
 })
 
 // GET /images - ファイル名一覧
-app.get('/mtiYAALpV9CNVew', async (c) => {
-  const bucket = await c.env.R2_BUCKET
-  console.log('Listing objects in R2 bucket:', bucket)
-  const list = await bucket.list({ limit: 1000 }) // 最大1000件取得
-  return c.html(html`
-    <html>
-      <body>
-        <h1>画像のリスト</h1>
-        <p>画像の件数: ${list.objects.length}</p>
-        <ul>
-          ${list.objects.map(obj => html`
-            <li>
-              <a href="/images/${obj.key}/show">${obj.key}</a>
-            </li>
-          `)}
-        </ul>
-      </body>
-    </html>
-  `)
-})
+// app.get('/mtiYAALpV9CNVew', async (c) => {
+//   const bucket = await c.env.R2_BUCKET
+//   console.log('Listing objects in R2 bucket:', bucket)
+//   const list = await bucket.list({ limit: 1000 }) // 最大1000件取得
+//   return c.html(html`
+//     <html>
+//       <body>
+//         <h1>画像のリスト</h1>
+//         <p>画像の件数: ${list.objects.length}</p>
+//         <ul>
+//           ${list.objects.map(obj => html`
+//             <li>
+//               <a href="/images/${obj.key}/show">${obj.key}</a>
+//             </li>
+//           `)}
+//         </ul>
+//       </body>
+//     </html>
+//   `)
+// })
 
 // GET /images/:id - R2にある画像をそのまま返す
 app.get('/images/:id', async (c) => {
@@ -71,73 +74,35 @@ app.get('/images/:id', async (c) => {
 })
 
 
-// GET /images/:id/qr - QRコードを生成して表示するHTML
-app.get('/images/:id/show', async (c) => {
-  const id = c.req.param('id')
-  const origin = c.req.url.split('/images/')[0]
-  const imageUrl = `${origin}/images/${id}`
-  const thisUrl = `${origin}/images/${id}/show`
-
-  return c.html(html`
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>  
-  <body>
-    <h1>千年生きたAR魔法使い 記念写真コーナー</h1>
-        <img src="${imageUrl}" alt="Uploaded Image" style="max-width: 90%; height: auto;" />
-        <br/>
-        <a href="${imageUrl}" download>ダウンロードする</a>
-    <p>↓お手元のスマホで読み込んでネ！↓</p>
-    <div id="qrcode"></div>
-    <script>
-      new QRCode(document.getElementById("qrcode"), {
-        text: "${thisUrl}",
-        width: 256,
-        height: 256,
-      });
-    </script>
-  </body>
-
-  `)
-})
-
 
 // GET /users/:userId/images - ユーザーの画像一覧
 app.get('/users/:userId/images', async (c) => {
   const userId = c.req.param('userId')
+  const origin = c.req.url.split('/users/')[0]
+
+  const userExists = await c.env.DB.prepare(
+    'SELECT COUNT(*) as count FROM user_images WHERE user_id = ?'
+  ).bind(userId).first()
+  if (!userExists || userExists.count === 0) {
+    return c.text('User not found', 404)
+  }
   const { results } = await c.env.DB.prepare(
     'SELECT file_id FROM user_images WHERE user_id = ?'
   ).bind(userId).all()
 
-  return c.html(html`
-    <html>
-      <body>
-        <h1>${userId} さんの画像一覧</h1>
-        <ul>
-          ${results.map((row: any) => html`
-            <li><a href="/images/${row.file_id}/show">${row.file_id}</a></li>
-          `)}
-        </ul>
-      </body>
-    </html>
-`)
+  return c.render(ImagesPage({ origin, userId, results: results as { file_id: string }[] }))
+
 })
 
-// GET /users - ユーザー一覧
+// GET /user - ユーザー一覧
 app.get('/users', async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT DISTINCT user_id FROM user_images'
   ).all()
 
-  return c.html(html`
-    <html>
-      <body>
-        <h1>ユーザー一覧</h1>
-        <ul>
-          ${results.map((row: any) => html`
-            <li><a href="/users/${row.user_id}/images">${row.user_id}</a></li>
-          `)}
-        </ul>
-      </body>
-    </html>
-  `)
+  return c.html(
+    UsersPage({ results: results as { user_id: string }[] })
+  )
 })
+
 export default app
