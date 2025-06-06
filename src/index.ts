@@ -95,9 +95,9 @@ app.get('/users/:userId/images', async (c) => {
 })
 
 // GET /user - ユーザー一覧
-app.get('/users', async (c) => {
+app.get('/xMcVJTJw73vQxf2', async (c) => {
   const { results } = await c.env.DB.prepare(
-    'SELECT DISTINCT user_id FROM user_images'
+    'SELECT DISTINCT user_id FROM user_images ORDER BY user_id'
   ).all()
 
   return c.html(
