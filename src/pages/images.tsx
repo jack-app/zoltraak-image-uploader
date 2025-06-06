@@ -115,7 +115,7 @@ const ImagesPage = ({ origin, userId, results }: ImageListProps) => {
       <div style={{ position: "relative" }}>
         <img src="/magic_circle.png" class={magicCircleClass} alt="Magic Circle" />
         <h1 class={magicHeadingClass}>千年生きたAR魔法使い</h1>
-        <p>本日はお越しいただいてありがとうございました！記念写真は以下のQRコードからダウンロードしてください！</p>
+        <p>本日はご来場いただきありがとうございました！記念写真は以下の二次元コードからダウンロードしてください！</p>
         <div>
           <p>スマホからはこちらにアクセスしてね！</p>
           <div id="qrcode" class={qrcodeStyle}></div>
