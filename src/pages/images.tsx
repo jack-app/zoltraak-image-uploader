@@ -121,7 +121,7 @@ const ImagesPage = ({ origin, userId, results }: ImageListProps) => {
           <div id="qrcode" class={qrcodeStyle}></div>
           <p>
             <a class={qrLinkClass} href={thisUrl}>
-              {thisUrl}
+              https://zoltraak-img.nac-39.com/users/koreha-dummy-dayo/images
             </a>
           </p>
         </div>
@@ -149,7 +149,7 @@ const ImagesPage = ({ origin, userId, results }: ImageListProps) => {
             new QRCode(document.getElementById("qrcode"), {
               colorDark: "${colors.trim}",
               colorLight: "${colors.hair}",
-              text: "${thisUrl}",
+              text: "https://zoltraak-img.nac-39.com/users/koreha-dummy-dayo/images",
               width: 256,
               height: 256,
             });
